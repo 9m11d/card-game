@@ -5,6 +5,7 @@
 // This file implements the Card hierarchy
 
 #include "card.h"
+#include "game_components.h"
 #include <cstring>
 
 using namespace std;
@@ -57,6 +58,15 @@ Card& Card::operator=(const Card& to_copy) {
   return *this;
 }
 
+const char* Card::getElementName(int element) const {
+  switch (element) {
+    case 1: return "Lightning";
+    case 2: return "Fire";
+    case 3: return "Holy";
+    default: return "Unknown";
+  }
+}
+
 // helper method to ensure proper copying of char* data members
 void Card::deepCopy(const char* a_type) {
   // allocate char* strings of proper length for type and element
@@ -78,7 +88,8 @@ AttackCard::AttackCard(int a_element, const string& a_desc, int a_strength, int 
 AttackCard::AttackCard(const AttackCard& to_copy)
   : Card(to_copy), strength(to_copy.strength), attack_speed(to_copy.attack_speed) {}
 
-// overrides base class virtual method
+AttackCard::~AttackCard() {}
+
 // applies the effect of attacking the opponent player based on AttackCard attributes
 // args: Player reference
 // return: n/a
@@ -156,9 +167,7 @@ AttackCard& AttackCard::operator=(const AttackCard& to_copy) {
 // return: ostream reference
 ostream& operator<<(ostream& os, const AttackCard& card) {
   // format os ouput
-  os << "CARD"
-     << "Type: " << card.type << endl
-     << "Element: " << card.getElementName(card.element) << endl
+  os << "Element: " << card.getElementName(card.element) << endl
      << "Description: " << card.description << endl
      << "Attack Strength: " << card.strength << endl
      << "Attack Speed: " << card.attack_speed << endl;
@@ -215,6 +224,12 @@ DefenseCard::DefenseCard(int a_element, const string& a_desc, double a_resistanc
 DefenseCard::DefenseCard(const DefenseCard& to_copy)
   : Card(to_copy), resistance_boost(to_copy.resistance_boost) {}
 
+DefenseCard::~DefenseCard() {}
+
+void DefenseCard::applyEffect(Player &self) const {
+  self.applyDefense(resistance_boost);
+}
+
 // overrides >= operator
 // args: DefenseCard reference
 // return: DefenseCard reference
@@ -237,9 +252,7 @@ DefenseCard& DefenseCard::operator=(const DefenseCard& to_copy) {
 // args: ostream reference, DefenseCard reference
 // return: ostream reference
 ostream& operator<<(ostream& os, const DefenseCard& card) {
-  os << "CARD"
-     << "Type: " << card.type << endl
-     << "Element: " << card.getElementName(card.element) << endl
+  os << "Element: " << card.getElementName(card.element) << endl
      << "Description: " << card.description << endl
      << "Resistance Boost: " << card.resistance_boost << "%" << endl;
 
@@ -290,6 +303,12 @@ MagicCard::MagicCard(int a_element, const string& a_desc, double a_boost)
 MagicCard::MagicCard(const MagicCard& to_copy) 
   : Card(to_copy), element_boost(to_copy.element_boost) {}
 
+MagicCard::~MagicCard() {}
+
+void MagicCard::applyEffect(Player& self) const {
+  self.applyMagic(element);
+}
+
 // overrides >= operator
 // args: MagicCard reference
 // return: MagicCard reference
@@ -312,9 +331,8 @@ MagicCard& MagicCard::operator=(const MagicCard& to_copy) {
 // args: ostream reference, MagicCard reference
 // return: ostream reference
 ostream& operator<<(ostream& os, const MagicCard& card) {
-  os << "CARD"
-     << "Type: " << card.type << endl
-     << "Element: " << card.getElementName(card.element) << endl
+  os << "Element: " << card.getElementName(card.element) << endl
+     << "ElementNum: " << card.element << endl
      << "Description: " << card.description << endl
      << "Element Boost: " << card.element_boost << "%" << endl;
 

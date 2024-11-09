@@ -9,6 +9,7 @@
 
 #include <iostream>
 #include <string>
+#include <vector>
 
 // forward declaration (used as arg in applyEffect methods)
 class Player;
@@ -164,11 +165,39 @@ class Deck {
   // destructor
   ~Deck();
 
+  // add card to front of deck (head)
   void push_front(const T& card);
+  // add card to back of deck (tail)
   void push_back(const T& card);
-  void pop_front();
-  void pop_back();
+  // remove card from front of deck
+  T& pop_front();
+  // remove card from back of deck
+  T& pop_back();
+  // shuffle the deck
   void shuffle();
+  // boolean of if deck DLL is empty
+  bool isEmpty();
+  // draw card from front of deck
+  T& drawCard();
+  // randomly generate a deck of cards
+  void generateDeck(int deck_size);
+  //
+  void display() const;
+
+ private:
+  // head and tail pointers
+  Node<T>* head;
+  Node<T>* tail;
+
+  // recursive helper for filling a vector of nodes
+  void fillVectorWithNodes_rec(Node<T>* node, std::vector<Node<T>*>& nodes);
+  // recursive helper for deallocating DLL
+  void deAllocate_rec(Node<T>* node);
+  // recursive helper to display deck
+  void display_rec(Node<T>* node) const;
 };
+
+// include implementation of template classes (i.e. Node and Deck)
+#include "card.tpp"
 
 #endif
