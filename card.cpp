@@ -345,8 +345,7 @@ MagicCard& MagicCard::operator=(const MagicCard& to_copy) {
 // args: ostream reference, MagicCard reference
 // return: ostream reference
 ostream& operator<<(ostream& os, const MagicCard& card) {
-  os << "Element = " << card.getElementName(card.element) << ", "
-     << "Description = " << card.description;
+  os << "Element = " << card.getElementName(card.element) << endl;
 
   return os;
 }

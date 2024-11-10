@@ -263,7 +263,7 @@ inline void Deck<DefenseCard>::generateDeck(int deck_size) {
   }
 
   // randomly generate a percentage boost
-  double boost = (rand() / (double)RAND_MAX) * 100.0;
+  double boost = (rand() / (double)RAND_MAX) * 20.0;
 
   // add randomly generated card to deck (using DefenseCard constructor)
   // DefenseCard(int element, string& description, double resistance_boost)

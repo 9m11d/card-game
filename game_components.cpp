@@ -11,6 +11,8 @@
 
 #include "game_components.h"
 #include <cstdlib>
+#include <exception>
+#include <stdexcept>
 
 using namespace std;
 
@@ -86,22 +88,21 @@ void Player::applyMagic(int element) {
 }
 
 void Player::display() {
-  cout << name << endl;
+  cout << "Player: " << name << endl;
   cout << "HP: " << hp << endl;
   cout << "Active Resistance: " << resistance << "%" << endl;
-  cout << "Weakness (num): " << elemental_weakness << endl;
   switch (elemental_weakness) {
     case 1: 
-      cout << "Current Weakness: Lightning"; 
+      cout << "Active Weakness: Lightning"; 
       break;
     case 2: 
-      cout << "Current Weakness: Fire"; 
+      cout << "Active Weakness: Fire"; 
       break;
     case 3: 
-      cout << "Current Weakness: Fire"; 
+      cout << "Active Weakness: Holy"; 
       break;
     default:
-      cout << "No weakness!";
+      cout << "No Active weakness!";
   }
   cout << endl;
 }
@@ -150,7 +151,26 @@ Game::Game()
 }
 
 void Game::startGame() {
-  cout << "Initializing game between " << player1.getName() << " and " << player2.getName() << "..." << endl;
+  cout << "-----------------------------------------------------------------------------" << endl;
+  cout << "                              BATTLE CARDS                                   " << endl;
+  cout << "-----------------------------------------------------------------------------" << endl;
+  cout << endl;
+  cout << UNDERLINE("Rules:") << endl;
+  cout << "1. Each Player has three decks (Defense, Magic, and Attack)" << endl;
+  cout << "2. Defense Cards have a resistance value that sets your personal resistance stat for one turn" << endl;
+  cout << "3. Magic Cards have an element type that sets your elemental weakness (Lightning, Fire, or Holy) for that turn" << endl;
+  cout << "4. Attack Cards have an element type, an attack strength, and an attack speed" << endl;
+  cout << "     - If element type matches your opponents active elemental weakness, you get a 20% boost to damage" << endl;
+  cout << "     - Attack strength is used to calculate attack damage" << endl;
+  cout << "     - Attack speed determines who attacks first (player with higher attack speed card attacks first)" << endl;
+  cout << "5. At each turn you draw one card from each deck and apply your Defense and Magic cards for that turn" << endl;
+  cout << "6. Once both players have applied their Defense and Magic cards you move to the attack phase of the turn" << endl;
+  cout << "7. During the attack phase, players HP is depleted in the attack order (recall the Attack Speed)" << endl;
+  cout << "8. Once cards are used they a returned to the bottom of your deck, and you draw again for the next turn" << endl;
+  cout << "9. Turns repeat until a player has 0 HP left" << endl;
+  cout << endl;
+  cout << player1.getName() << ": Press Enter to start game...";
+  cin.ignore();
 
   while(checkWinCondition()) {
     playTurn();
@@ -158,82 +178,115 @@ void Game::startGame() {
   }
 }
 
-void Game::playTurn() {
-  // draw cards
-  DefenseCard defense_card1 = defense_deck1.drawCard();
-  DefenseCard defense_card2 = defense_deck2.drawCard();
-  MagicCard magic_card1 = magic_deck1.drawCard();
-  MagicCard magic_card2 = magic_deck2.drawCard();
-  AttackCard attack_card1 = attack_deck1.drawCard();
-  AttackCard attack_card2 = attack_deck2.drawCard();
-
-  // clears screen and keep player stats and current cards at top of screen
+void Game::updateScreen(DefenseCard defense_card1,
+                  DefenseCard defense_card2,
+                  MagicCard magic_card1,
+                  MagicCard magic_card2,
+                  AttackCard attack_card1,
+                  AttackCard attack_card2) {
+  // clear screen and print turn header
   system("clear");
-  cout << "------------------------TURN " << turn_count + 1 << "------------------------" << endl;
-  player1.display();
-  player2.display();
+  cout << "-----------------------------------------------------------------------------" << endl;
+  cout << "                              TURN " << turn_count + 1 << "                  " << endl;
+  cout << "-----------------------------------------------------------------------------" << endl;
 
-  cout << endl << UNDERLINE(player1.getName()) << UNDERLINE("'s Cards") << endl << endl;
-  cout << "Defense Card" << endl;
+  // display stats and cards for player 1
+  player1.display();
+  //cout << endl << UNDERLINE(player1.getName()) << UNDERLINE("'s Cards") << endl << endl;
+  cout << UNDERLINE("Cards") << endl;
+  cout << "Defense Card: ";
   cout << defense_card1;
-  cout << "Magic Card" << endl;
+  cout << "Magic Card: ";
   cout << magic_card1;
-  cout << "Attack Card" << endl;
+  cout << "Attack Card: ";
   cout << attack_card1;
+  cout << endl;
+  cout << "-----------------------------------------------------------------------------" << endl;
+  cout << endl;
 
-  cout << endl << UNDERLINE(player2.getName()) << UNDERLINE("'s Cards") << endl << endl;
-  cout << "Defense Card" << endl;
+  // display stats and cards for player 1
+  player2.display();
+  //cout << endl << UNDERLINE(player2.getName()) << UNDERLINE("'s Cards") << endl << endl;
+  cout << UNDERLINE("Cards") << endl;
+  cout << "Defense Card: ";
   cout << defense_card2;
-  cout << "Magic Card" << endl;
+  cout << "Magic Card: ";
   cout << magic_card2;
-  cout << "Attack Card" << endl;
+  cout << "Attack Card: ";
   cout << attack_card2;
-
-  // ask player to continue before applying Magic and Defense card effects
-  cout << player1.getName() << ": Press Enter to play Magic and Defense cards...";
-  cin.ignore();
-
-  // apply DefenseCard and MagicCard card effects for player 1
-  defense_card1.applyEffect(player1);
-  magic_card1.applyEffect(player1);
+  cout << "-----------------------------------------------------------------------------" << endl;
   cout << endl;
-  system("clear");
-  cout << "------------------------TURN " << turn_count + 1 << "------------------------" << endl;
-  player1.display();
-  player2.display();
+  cout << "Game Events Summary" << endl;
+}
 
+void Game::playTurn() {
+  try {
+    // draw cards
+    DefenseCard defense_card1 = defense_deck1.drawCard();
+    DefenseCard defense_card2 = defense_deck2.drawCard();
+    MagicCard magic_card1 = magic_deck1.drawCard();
+    MagicCard magic_card2 = magic_deck2.drawCard();
+    AttackCard attack_card1 = attack_deck1.drawCard();
+    AttackCard attack_card2 = attack_deck2.drawCard();
 
-  // ask player to continue before applying Magic and Defense card effects
-  cout << player2.getName() << ": Press Enter to play Magic and Defense cards...";
-  cin.ignore();
+    // clear screen and keep player stats and current cards at top of screen
+    updateScreen(defense_card1, defense_card2, magic_card1, magic_card2, attack_card1, attack_card2);
 
-  // apply DefenseCard and MagicCard card effects for player 2
-  defense_card2.applyEffect(player2);
-  magic_card2.applyEffect(player2);
-  cout << endl;
-  system("clear");
-  cout << "------------------------TURN " << turn_count + 1 << "------------------------" << endl;
-  player1.display();
-  player2.display();
+    // ask player to continue before applying Magic and Defense card effects
+    cout << player1.getName() << ": Press Enter to play Magic and Defense cards...";
+    cin.ignore();
 
+    // apply DefenseCard and MagicCard card effects for player 1
+    defense_card1.applyEffect(player1);
+    magic_card1.applyEffect(player1);
+    cout << player1.getName() << ": Press Enter to update stats...";
+    cin.ignore();
+    updateScreen(defense_card1, defense_card2, magic_card1, magic_card2, attack_card1, attack_card2);
 
-  if(attack_card1 > attack_card2) {
-    cout << player1.getName() << " attacks first!" << endl;
-    attack_card1.applyEffect(player2);
-    if(player2.isAlive()) {
-      attack_card2.applyEffect(player1);
-    }
-  }
-  else {
-    cout << player2.getName() << " attacks first!" << endl;
-    attack_card2.applyEffect(player1);
-    if(player1.isAlive()) {
+    // ask player to continue before applying Magic and Defense card effects
+    cout << player2.getName() << ": Press Enter to play Magic and Defense cards...";
+    cin.ignore();
+
+    // apply DefenseCard and MagicCard card effects for player 2
+    defense_card2.applyEffect(player2);
+    magic_card2.applyEffect(player2);
+    cout << player1.getName() << ": Press Enter to update stats...";
+    cin.ignore();
+    updateScreen(defense_card1, defense_card2, magic_card1, magic_card2, attack_card1, attack_card2);
+
+    cout << "Either Player: Press Enter to move to attack phase...";
+    cin.ignore();
+
+    if(attack_card1 > attack_card2) {
+      cout << player1.getName() << " attacks first!" << endl;
       attack_card1.applyEffect(player2);
+      if(player2.isAlive()) {
+        attack_card2.applyEffect(player1);
+      }
     }
-  }
+    else {
+      cout << player2.getName() << " attacks first!" << endl;
+      attack_card2.applyEffect(player1);
+      if(player1.isAlive()) {
+        attack_card1.applyEffect(player2);
+      }
+    }
 
-  cout << "Press Enter to move to the next turn...";
-  cin.ignore();
+    cout << player1.getName() << ": Press Enter to update stats...";
+    cin.ignore();
+    updateScreen(defense_card1, defense_card2, magic_card1, magic_card2, attack_card1, attack_card2);
+
+    cout << "Press Enter to move to the next turn...";
+    cin.ignore();
+  } 
+  catch (const out_of_range& e) {
+    cerr << "Deck error: " << e.what() << endl;
+    cerr << "One or both decks must be empty! Game ending early..." << endl;
+    exit(EXIT_FAILURE);
+  }
+  catch (const exception& e) {
+    cerr << "Unknown error: " << e.what() << endl;
+  }
 }
 
 bool Game::checkWinCondition() {

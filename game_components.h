@@ -73,6 +73,13 @@ class Game {
 
   // handles the logic of a single turn
   void playTurn();
+  // cleas and updates the screen
+  void updateScreen(DefenseCard defense_card1,
+                    DefenseCard defense_card2,
+                    MagicCard magic_card1,
+                    MagicCard magic_card2,
+                    AttackCard attack_card1,
+                    AttackCard attack_card2);
 };
 
 #endif
