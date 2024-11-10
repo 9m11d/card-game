@@ -20,6 +20,7 @@ class Player;
 class Card {
 public:
   // constructors/destructors, includes copy constructor to handle dyanamic memory
+  Card();
   Card(const char* type, int element, const std::string& desc);
   Card(const Card& to_copy);
   ~Card();
@@ -48,6 +49,7 @@ private:
 class AttackCard : public Card {
 public:
   // contructors/destructors
+  AttackCard();
   AttackCard(int element, const std::string& desc, int a_strength, int a_speed);
   AttackCard(const AttackCard& to_copy);
   ~AttackCard();
@@ -84,6 +86,7 @@ private:
 class DefenseCard : public Card {
 public:
   // constructors/destructors
+  DefenseCard();
   DefenseCard(int element, const std::string& desc, double a_resistance);
   DefenseCard(const DefenseCard& to_copy);
   ~DefenseCard();
@@ -108,6 +111,7 @@ private:
 class MagicCard : public Card {
 public:
   // constructors/destructors
+  MagicCard();
   MagicCard(int element, const std::string& desc, double a_resistance);
   MagicCard(const MagicCard& to_copy);
   ~MagicCard();
@@ -137,7 +141,7 @@ private:
 template <typename T>
 class Node {
  public:
-  // default constructor
+  // constructor
   Node(const T& data);
   // destructor
   ~Node();
@@ -170,7 +174,7 @@ class Deck {
   // add card to back of deck (tail)
   void push_back(const T& card);
   // remove card from front of deck
-  T& pop_front();
+  T pop_front();
   // remove card from back of deck
   T& pop_back();
   // shuffle the deck
@@ -178,7 +182,7 @@ class Deck {
   // boolean of if deck DLL is empty
   bool isEmpty();
   // draw card from front of deck
-  T& drawCard();
+  T drawCard();
   // randomly generate a deck of cards
   void generateDeck(int deck_size);
   //

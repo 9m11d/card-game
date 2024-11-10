@@ -16,6 +16,10 @@ using namespace std;
 */
 
 // default constructor
+Card::Card()
+  : type(nullptr), element(0), description("EMPTYCARD") {}
+
+// constructor
 Card::Card(const char* a_type, int a_element, const std::string& a_desc)
   : description(a_desc), element(a_element) {
   // call deepCopy to handle char* data members
@@ -81,6 +85,10 @@ void Card::deepCopy(const char* a_type) {
 */
 
 // default constructor
+AttackCard::AttackCard() 
+  : Card("Attack", 1, "Default Attack Card"), strength(10), attack_speed(10) {}
+
+// constructor
 AttackCard::AttackCard(int a_element, const string& a_desc, int a_strength, int a_speed)
   : Card("Attack Card", a_element, a_desc), strength(a_strength), attack_speed(a_speed) {}
 
@@ -167,10 +175,9 @@ AttackCard& AttackCard::operator=(const AttackCard& to_copy) {
 // return: ostream reference
 ostream& operator<<(ostream& os, const AttackCard& card) {
   // format os ouput
-  os << "Element: " << card.getElementName(card.element) << endl
-     << "Description: " << card.description << endl
-     << "Attack Strength: " << card.strength << endl
-     << "Attack Speed: " << card.attack_speed << endl;
+  os << "Element = " << card.getElementName(card.element) << ", "
+     << "Strength = " << card.strength << ", "
+     << "Speed = " << card.attack_speed << endl;
 
   return os;
 }
@@ -218,6 +225,10 @@ istream& operator<<(istream& is, AttackCard& card) {
 *------------------------------------------------------------------------------------
 */
 
+DefenseCard::DefenseCard() 
+  : Card("Defense", 1, "Default Defense Card"), resistance_boost(0.0) {}
+
+
 DefenseCard::DefenseCard(int a_element, const string& a_desc, double a_resistance)
   : Card("Defense", a_element, a_desc), resistance_boost(a_resistance) {}
 
@@ -252,9 +263,8 @@ DefenseCard& DefenseCard::operator=(const DefenseCard& to_copy) {
 // args: ostream reference, DefenseCard reference
 // return: ostream reference
 ostream& operator<<(ostream& os, const DefenseCard& card) {
-  os << "Element: " << card.getElementName(card.element) << endl
-     << "Description: " << card.description << endl
-     << "Resistance Boost: " << card.resistance_boost << "%" << endl;
+  os << "Element = " << card.getElementName(card.element) << ", "
+     << "Resistance = : " << card.resistance_boost << "%" << endl;
 
   return os;
 }
@@ -296,6 +306,10 @@ istream& operator<<(istream& is, DefenseCard& card) {
 */
 
 // default constructor
+MagicCard::MagicCard() 
+  : Card("Magic", 1, "Default Magic Card"), element_boost(0.0) {}
+
+// constructor
 MagicCard::MagicCard(int a_element, const string& a_desc, double a_boost)
   : Card("Magic", a_element, a_desc), element_boost(a_boost) {}
 
@@ -331,10 +345,8 @@ MagicCard& MagicCard::operator=(const MagicCard& to_copy) {
 // args: ostream reference, MagicCard reference
 // return: ostream reference
 ostream& operator<<(ostream& os, const MagicCard& card) {
-  os << "Element: " << card.getElementName(card.element) << endl
-     << "ElementNum: " << card.element << endl
-     << "Description: " << card.description << endl
-     << "Element Boost: " << card.element_boost << "%" << endl;
+  os << "Element = " << card.getElementName(card.element) << ", "
+     << "Description = " << card.description;
 
   return os;
 }

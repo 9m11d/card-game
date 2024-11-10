@@ -10,12 +10,31 @@
 */
 
 #include "game_components.h"
+#include <cstdlib>
 
 using namespace std;
 
 // default constructor
+Player::Player() 
+  : name("NONAME"), hp(100), resistance(0.0), elemental_weakness(0.0) {}
+
+// constructor
 Player::Player(string& a_name, int a_hp, double a_resistance, int a_element)
   : name(a_name), hp(a_hp), resistance(a_resistance), elemental_weakness(a_element) {}
+
+Player& Player::operator=(const Player& to_copy) {
+  // self assignment check
+  if(this == &to_copy) {
+    return *this;
+  }
+
+  name = to_copy.name;
+  hp = to_copy.hp;
+  resistance = to_copy.resistance;
+  elemental_weakness = to_copy.elemental_weakness;
+
+  return *this;
+}
 
 void Player::applyAttack(int attack_strength, int element) {
   // if resistance exceeds 100%, just use 100% for effective resistance
@@ -99,14 +118,20 @@ const string& Player::getName() const {
 *------------------------------------------------------------------------------------
 */
 
-Game::Game(const Player& p1, const Player& p2)
-  : player1(p1), player2(p2) {}
+Game::Game() 
+  : turn_count(0) {
+  string player1_name;
+  string player2_name;
 
-void Game::startGame() {
-  cout << "Initializing game between " << player1.getName() << " and " << player2.getName() << "..." << endl;
+  cout << "Enter name for Player 1: ";
+  getline(std::cin, player1_name);
 
-  // hold the turn count
-  int turn_count = 0;
+  cout << "Enter name for Player 2: ";
+  getline(std::cin, player2_name);
+
+  // initiate players via constructor
+  player1 = Player(player1_name, 100, 10.0, 1);  // 1 = Lightning
+  player2 = Player(player2_name, 100, 10.0, 2);  // 2 = Fire
 
   // generate and shuffle the decks
   attack_deck1.generateDeck(DECK_SIZE);
@@ -122,34 +147,75 @@ void Game::startGame() {
   defense_deck2.shuffle();
   magic_deck1.shuffle();
   magic_deck2.shuffle();
+}
 
-  cout << "Magic Deck 1 " << endl << endl;
-  magic_deck1.display();
-  cout << "Magic Deck 2 " << endl << endl;
-  magic_deck2.display();
-
+void Game::startGame() {
+  cout << "Initializing game between " << player1.getName() << " and " << player2.getName() << "..." << endl;
 
   while(checkWinCondition()) {
-    cout << "--------Turn " << turn_count + 1 << " Start--------" << endl;
     playTurn();
     ++turn_count;
   }
 }
 
 void Game::playTurn() {
-  // apply DefenseCard and MagicCard
-  cout << "Applying Defense and Magic card effects..." << endl;
-  defense_deck1.drawCard().applyEffect(player1);
-  magic_deck1.drawCard().applyEffect(player1);
-  defense_deck2.drawCard().applyEffect(player2);
-  magic_deck2.drawCard().applyEffect(player2);
+  // draw cards
+  DefenseCard defense_card1 = defense_deck1.drawCard();
+  DefenseCard defense_card2 = defense_deck2.drawCard();
+  MagicCard magic_card1 = magic_deck1.drawCard();
+  MagicCard magic_card2 = magic_deck2.drawCard();
+  AttackCard attack_card1 = attack_deck1.drawCard();
+  AttackCard attack_card2 = attack_deck2.drawCard();
 
-  cout << "After applying Defense and Magic Cards, player stats are as follows..." << endl;
+  // clears screen and keep player stats and current cards at top of screen
+  system("clear");
+  cout << "------------------------TURN " << turn_count + 1 << "------------------------" << endl;
   player1.display();
   player2.display();
 
-  AttackCard& attack_card1 = attack_deck1.drawCard();
-  AttackCard& attack_card2 = attack_deck2.drawCard();
+  cout << endl << UNDERLINE(player1.getName()) << UNDERLINE("'s Cards") << endl << endl;
+  cout << "Defense Card" << endl;
+  cout << defense_card1;
+  cout << "Magic Card" << endl;
+  cout << magic_card1;
+  cout << "Attack Card" << endl;
+  cout << attack_card1;
+
+  cout << endl << UNDERLINE(player2.getName()) << UNDERLINE("'s Cards") << endl << endl;
+  cout << "Defense Card" << endl;
+  cout << defense_card2;
+  cout << "Magic Card" << endl;
+  cout << magic_card2;
+  cout << "Attack Card" << endl;
+  cout << attack_card2;
+
+  // ask player to continue before applying Magic and Defense card effects
+  cout << player1.getName() << ": Press Enter to play Magic and Defense cards...";
+  cin.ignore();
+
+  // apply DefenseCard and MagicCard card effects for player 1
+  defense_card1.applyEffect(player1);
+  magic_card1.applyEffect(player1);
+  cout << endl;
+  system("clear");
+  cout << "------------------------TURN " << turn_count + 1 << "------------------------" << endl;
+  player1.display();
+  player2.display();
+
+
+  // ask player to continue before applying Magic and Defense card effects
+  cout << player2.getName() << ": Press Enter to play Magic and Defense cards...";
+  cin.ignore();
+
+  // apply DefenseCard and MagicCard card effects for player 2
+  defense_card2.applyEffect(player2);
+  magic_card2.applyEffect(player2);
+  cout << endl;
+  system("clear");
+  cout << "------------------------TURN " << turn_count + 1 << "------------------------" << endl;
+  player1.display();
+  player2.display();
+
 
   if(attack_card1 > attack_card2) {
     cout << player1.getName() << " attacks first!" << endl;

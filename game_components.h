@@ -9,14 +9,18 @@
 
 #include "card.h"
 
-const int DECK_SIZE = 15;
+const int DECK_SIZE = 2;
+#define UNDERLINE(text) "\033[4m" << text << "\033[0m"
 
 // Class: PLayer
 // this class is responsible for player stats, and modifying those
 // stats based on cards each turn
 class Player {
  public:
+  Player();
   Player(std::string& name, int hp, double resistance, int active_element);
+
+  Player& operator=(const Player& to_copy);
 
   // methods for applying effects of each card
   void applyAttack(int strength, int element);
@@ -45,7 +49,7 @@ class Player {
 // implementing the game logic
 class Game {
  public:
-  Game(const Player& p1, const Player& p2);
+  Game();
 
   // generates and shuffles deck, then starts game loop
   void startGame();
@@ -63,6 +67,9 @@ class Game {
   Deck<DefenseCard> defense_deck2;
   Deck<MagicCard> magic_deck1;
   Deck<MagicCard> magic_deck2;
+
+  // keeps track of turn number
+  int turn_count;
 
   // handles the logic of a single turn
   void playTurn();

@@ -99,7 +99,7 @@ void Deck<T>::push_back(const T& card) {
 // args: n/a
 // return: T&
 template <typename T>
-T& Deck<T>::pop_front() {
+T Deck<T>::pop_front() {
   // throw exception for an empty deck
   if (head == nullptr) {
     throw std::out_of_range("Deck is empty");
@@ -110,7 +110,7 @@ T& Deck<T>::pop_front() {
 
   // declare generic data type and assign it the data of the head node
   // this is possible, due to = operator overloading in Card hierarchy
-  T& data = tmp->data;
+  T data = tmp->data;
 
   // move head ptr up one node
   head = head->next;
@@ -201,15 +201,21 @@ bool Deck<T>::isEmpty() {
 // args: n/a
 // return: T&
 template <typename T>
-T& Deck<T>::drawCard() {
+T Deck<T>::drawCard() {
   // throw exception if empty deck
   if(isEmpty()) {
     throw out_of_range("Deck is Empty");
   }
 
+
+
   // move head node to back of deck, then pop front node and return it's data
   push_back(head->data);
-  return pop_front();
+  //return pop_front();
+  T card = pop_front();
+
+  return card;
+  
 }
 
 // generates a random deck
@@ -279,10 +285,11 @@ inline void Deck<MagicCard>::generateDeck(int deck_size) {
 
   // randomly generate a percentage boost
   double boost = (rand() / (double)RAND_MAX) * 100.0;
+  int element = rand() % 3 + 1;
 
   // add randomly generated card to deck (using DefenseCard constructor)
   // DefenseCard(int element, string& description, double resistance_boost)
-  push_back(MagicCard(rand() % 3 + 1, "Magic Cards can boost attack strength for one turn if the cards element matches the element of you attack card", boost));
+  push_back(MagicCard(element, "Magic Cards can boost attack strength for one turn if the cards element matches the element of you attack card", boost));
 
   // recursive call
   generateDeck(deck_size - 1);
