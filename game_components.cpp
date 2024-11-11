@@ -163,6 +163,9 @@ Game::Game()
 }
 
 void Game::startGame() {
+  // holds user response
+  char response = 'y';
+
   cout << "-----------------------------------------------------------------------------" << endl;
   cout << "                              BATTLE CARDS                                   " << endl;
   cout << "-----------------------------------------------------------------------------" << endl;
@@ -184,10 +187,23 @@ void Game::startGame() {
   cout << player1.getName() << ": Press Enter to start game...";
   cin.ignore();
 
-  while(checkWinCondition()) {
+  do {
     playTurn();
     ++turn_count;
-  }
+
+    // check if any player won, and if anyone did, output win message and exit game loop
+    if(!player1.isAlive()) {
+      cout << player2.getName() << " Wins! Now exiting game..." << endl;
+      break;
+    }
+    if(!player2.isAlive()) {
+      cout << player1.getName() << " Wins! Now Exiting game..." << endl;
+      break;
+    }
+    
+    cout << "Enter 'y' to draw cards for next turn or any other letter to quit the game: ";
+    cin >> response;
+  }while(response == 'y' || response == 'Y');
 }
 
 void Game::updateScreen(DefenseCard defense_card1,
@@ -203,6 +219,7 @@ void Game::updateScreen(DefenseCard defense_card1,
   cout << "-----------------------------------------------------------------------------" << endl;
 
   // display stats and cards for player 1
+  cout << endl;
   player1.display();
   //cout << endl << UNDERLINE(player1.getName()) << UNDERLINE("'s Cards") << endl << endl;
   cout << UNDERLINE("Cards") << endl;
@@ -226,6 +243,7 @@ void Game::updateScreen(DefenseCard defense_card1,
   cout << magic_card2;
   cout << "Attack Card: ";
   cout << attack_card2;
+  cout << endl;
   cout << "-----------------------------------------------------------------------------" << endl;
   cout << endl;
   cout << "Game Events Summary" << endl;
@@ -287,9 +305,6 @@ void Game::playTurn() {
     cout << player1.getName() << ": Press Enter to update stats...";
     cin.ignore();
     updateScreen(defense_card1, defense_card2, magic_card1, magic_card2, attack_card1, attack_card2);
-
-    cout << "Press Enter to move to the next turn...";
-    cin.ignore();
   } 
   catch (const InvalidCardData& e) {
     cerr << "Error: " << e.msg << endl;
@@ -303,10 +318,10 @@ void Game::playTurn() {
 }
 
 bool Game::checkWinCondition() {
-  if(!player1.isAlive()) {
+  if(player1.isAlive() == false) {
     cout << player2.getName() << " wins!" << endl;
   }
-  else if(!player2.isAlive()) {
+  else if(player2.isAlive() == false) {
     cout << player1.getName() << " wins!" << endl;
   }
 

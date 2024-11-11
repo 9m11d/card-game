@@ -9,7 +9,7 @@
 
 #include "card.h"
 
-const int DECK_SIZE = 2;
+const int DECK_SIZE = 5;
 #define UNDERLINE(text) "\033[4m" << text << "\033[0m"
 
 // Class: PLayer

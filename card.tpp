@@ -244,7 +244,10 @@ inline void Deck<AttackCard>::generateDeck(int deck_size) {
 
   // add randomly generated card to deck (using AttackCard constructor)
   // AttackCard(int element, string& description, int strength, int attack_speed)
-  push_back(AttackCard(rand() % 3 + 1, "Attack Cards are used to attack your opponent", rand() % 20 + 5, rand() % 20 + 1));
+  int strength = rand() % 20 + 5;
+  int speed = rand() % 20 + 1;
+  //cout << "In generateDeck for AttackCard, calling push_back with strength/speed = " << 
+  push_back(AttackCard(rand() % 3 + 1, "Attack Cards are used to attack your opponent", strength, speed));
 
   // recursive call
   generateDeck(deck_size - 1);
