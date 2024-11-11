@@ -48,8 +48,8 @@ void Player::applyAttack(int attack_strength, int element) {
 
   // if element of attack card equals current elemental weakness is is increased by 20%
   if(element == elemental_weakness) {
-    damage *= 0.20;
-    cout << "Elemental Bonus of 20% applied to attack!" << endl;
+    damage = damage + (damage * .50);
+    cout << "Elemental Bonus of 50% applied to attack against " << name << "!" << endl;
   }
 
   // deplete hp by damage
@@ -175,7 +175,7 @@ void Game::startGame() {
   cout << "2. Defense Cards have a resistance value that sets your personal resistance stat for one turn" << endl;
   cout << "3. Magic Cards have an element type that sets your elemental weakness (Lightning, Fire, or Holy) for that turn" << endl;
   cout << "4. Attack Cards have an element type, an attack strength, and an attack speed" << endl;
-  cout << "     - If element type matches your opponents active elemental weakness, you get a 20% boost to damage" << endl;
+  cout << "     - If element type matches your opponents active elemental weakness, you get a 50% boost to damage" << endl;
   cout << "     - Attack strength is used to calculate attack damage" << endl;
   cout << "     - Attack speed determines who attacks first (player with higher attack speed card attacks first)" << endl;
   cout << "5. At each turn you draw one card from each deck and apply your Defense and Magic cards for that turn" << endl;
@@ -203,7 +203,10 @@ void Game::startGame() {
     
     cout << "Enter 'y' to draw cards for next turn or any other letter to quit the game: ";
     cin >> response;
+    cin.ignore();
   }while(response == 'y' || response == 'Y');
+
+  cout << "Game over..." << endl;
 }
 
 void Game::updateScreen(DefenseCard defense_card1,
@@ -280,7 +283,7 @@ void Game::playTurn() {
     // apply DefenseCard and MagicCard card effects for player 2
     defense_card2.applyEffect(player2);
     magic_card2.applyEffect(player2);
-    cout << player1.getName() << ": Press Enter to update stats...";
+    cout << player2.getName() << ": Press Enter to update stats...";
     cin.ignore();
     updateScreen(defense_card1, defense_card2, magic_card1, magic_card2, attack_card1, attack_card2);
 
@@ -302,9 +305,10 @@ void Game::playTurn() {
       }
     }
 
-    cout << player1.getName() << ": Press Enter to update stats...";
-    cin.ignore();
-    updateScreen(defense_card1, defense_card2, magic_card1, magic_card2, attack_card1, attack_card2);
+
+    //cout << player1.getName() << ": Press Enter to update stats...";
+    //cin.ignore();
+    //updateScreen(defense_card1, defense_card2, magic_card1, magic_card2, attack_card1, attack_card2);
   } 
   catch (const InvalidCardData& e) {
     cerr << "Error: " << e.msg << endl;
