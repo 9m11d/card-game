@@ -21,14 +21,14 @@ Card::Card()
 
 // constructor
 Card::Card(const char* a_type, int a_element, const std::string& a_desc)
-  : description(a_desc), element(a_element) {
+  : element(a_element), description(a_desc) {
   // call deepCopy to handle char* data members
   deepCopy(a_type);
 }
 
 // copy constructor
 Card::Card(const Card& to_copy)
-  : description(to_copy.description), element(to_copy.element) {
+  : element(to_copy.element), description(to_copy.description) {
   // call deepCopy to handle char* data members
   deepCopy(to_copy.type);
 }
@@ -44,7 +44,7 @@ Card::~Card() {
 Card& Card::operator=(const Card& to_copy) {
   // self assignment check
   if (this == &to_copy) {
-    return *this;
+    throw InvalidCardData("Self-assignment detected in Card");
   }
 
   // delete existing memory for type and element as they will be copied
@@ -156,7 +156,7 @@ bool AttackCard::operator>=(const AttackCard& other) const {
 AttackCard& AttackCard::operator=(const AttackCard& to_copy) {
   // self assignment check
   if (this == &to_copy) {
-    return *this;
+    throw InvalidCardData("Self-assignment detected in AttackCard");
   }
 
   // call base class = operator
@@ -169,6 +169,23 @@ AttackCard& AttackCard::operator=(const AttackCard& to_copy) {
   return *this;
 }
 
+// overides +
+// args: AttackCard ref
+// return: AttackCard ref
+AttackCard AttackCard::operator+(const AttackCard& other) {
+  return AttackCard(this->element, 
+                    this->description, 
+                    this->strength + other.strength, 
+                    this->attack_speed);
+}
+
+// overides +
+// args: AttackCard ref
+// return: AttackCard ref
+AttackCard& AttackCard::operator+=(const AttackCard& other) {
+  this->strength += other.strength;
+  return *this;
+}
 
 // overides << operator
 // args: ostream reference, AttackCard reference
@@ -185,37 +202,48 @@ ostream& operator<<(ostream& os, const AttackCard& card) {
 // overides << operator
 // args: ostream reference, AttackCard reference
 // return: ostream reference
-istream& operator<<(istream& is, AttackCard& card) {
-  // declare placeholder variables
-  int element;
-  string description;
-  int strength = 0;
-  int attack_speed = 0;
+istream& operator>>(istream& is, AttackCard& card) {
+  try {
+    // declare placeholder variables
+    int element;
+    string description;
+    int strength = 0;
+    int attack_speed = 0;
 
 
-  // get element value from user
-  cout << "Enter Element: ";
-  is >> element;
-  cout << endl;
+    // get element value from user
+    cout << "Enter Element: ";
+    if(!(is >> element) || element < 1 || element > 3) {
+      throw InvalidCardData("Invalid element value, must be an integer between 1 and 3");
+    }
+    cout << endl;
 
-  // get element value from user
-  cout << "Enter Description: ";
-  is >> description;
-  cout << endl;
+    // get element value from user
+    cout << "Enter Description: ";
+    is >> description;
+    cout << endl;
 
-  // get strength value from user
-  cout << "Enter Strength: ";
-  is >> strength;
-  cout << endl;
+    // get strength value from user
+    cout << "Enter Strength: ";
+    if(!(is >> strength) || strength <= 0) {
+      throw InvalidCardData("Invalid strength value, must be an integer between greater than 0");
+    }
+    cout << endl;
 
-  // get attack_speed value from user
-  cout << "Enter Attack Speed: ";
-  is >> attack_speed;
-  cout << endl;
+    // get attack_speed value from user
+    cout << "Enter Attack Speed: ";
+    if(!(is >> attack_speed) || attack_speed <= 0) {
+      throw InvalidCardData("Invalid attack speed value, must be an integer between greater than 0");
+    }
+    cout << endl;
 
-  // create temporary AttackCard object and then set card equal to it
-  AttackCard tmp(element, description, strength, attack_speed);
-  card = tmp;
+    // create temporary AttackCard object and then set card equal to it
+    AttackCard tmp(element, description, strength, attack_speed);
+    card = tmp;
+  }
+  catch(const InvalidCardData& e) {
+    cerr << "Error: " << e.msg << endl;
+  }
 
   return is;
 }
@@ -247,7 +275,7 @@ void DefenseCard::applyEffect(Player &self) const {
 DefenseCard& DefenseCard::operator=(const DefenseCard& to_copy) {
   // self assignment check
   if (this == &to_copy) {
-    return *this;
+    throw InvalidCardData("Self-assignment detected in DefenseCard");
   }
 
   // call base class = operator
@@ -272,30 +300,39 @@ ostream& operator<<(ostream& os, const DefenseCard& card) {
 // overides << operator
 // args: ostream reference, DefenseCard reference
 // return: ostream reference
-istream& operator<<(istream& is, DefenseCard& card) {
-  int element;
-  string description;
-  double resistance_boost;
+istream& operator>>(istream& is, DefenseCard& card) {
+  try {
+    int element;
+    string description;
+    double resistance_boost;
 
 
-  // get element value from user
-  cout << "Enter Element: ";
-  is >> element;
-  cout << endl;
+    // get element value from user
+    cout << "Enter Element: ";
+    if(!(is >> element) || element < 1 || element > 3) {
+      throw InvalidCardData("Invalid resistance value, must be an integer between 1 and 3");
+    }
+    cout << endl;
 
-  // get element value from user
-  cout << "Enter Description: ";
-  is >> description;
-  cout << endl;
+    // get element value from user
+    cout << "Enter Description: ";
+    is >> description;
+    cout << endl;
 
-  // get strength value from user
-  cout << "Enter Strength: ";
-  is >> resistance_boost;
-  cout << endl;
+    // get strength value from user
+    cout << "Enter Strength: ";
+    if(!(is >> resistance_boost) || resistance_boost <= 0) {
+      throw InvalidCardData("Invalid resistance value, must be an decimal value between greater than 0");
+    }
+    cout << endl;
 
-  // create temporary AttackCard object and then set card equal to it
-  DefenseCard tmp(element, description, resistance_boost);
-  card = tmp;
+    // create temporary AttackCard object and then set card equal to it
+    DefenseCard tmp(element, description, resistance_boost);
+    card = tmp;
+  }
+  catch(const InvalidCardData& e) {
+    cerr << "Error: " << e.msg << endl;
+  }
 
   return is;
 }
@@ -329,7 +366,7 @@ void MagicCard::applyEffect(Player& self) const {
 MagicCard& MagicCard::operator=(const MagicCard& to_copy) {
   // self assignment check
   if (this == &to_copy) {
-    return *this;
+    throw InvalidCardData("Self-assignment detected in MagicCard");
   }
 
   // call base class = operator
@@ -353,30 +390,39 @@ ostream& operator<<(ostream& os, const MagicCard& card) {
 // overides << operator
 // args: ostream reference, MagicCard reference
 // return: ostream reference
-istream& operator<<(istream& is, MagicCard& card) {
-  int element;
-  string description;
-  double element_boost = 0.0;
+istream& operator>>(istream& is, MagicCard& card) {
+  try {
+    int element;
+    string description;
+    double element_boost = 0.0;
 
 
-  // get element value from user
-  cout << "Enter Element: ";
-  is >> element;
-  cout << endl;
+    // get element value from user
+    cout << "Enter Element: ";
+    if(!(is >> element) || element < 1 || element > 3) {
+      throw InvalidCardData("Invalid element value, must be an integer between 1 and 3");
+    }
+    cout << endl;
 
-  // get element value from user
-  cout << "Enter Description: ";
-  is >> description;
-  cout << endl;
+    // get element value from user
+    cout << "Enter Description: ";
+    is >> description;
+    cout << endl;
 
-  // get element_boost value from user
-  cout << "Enter Element Boost: ";
-  is >> element_boost;
-  cout << endl;
+    // get element_boost value from user
+    cout << "Enter Element Boost: ";
+    if(!(is >> element_boost) || element_boost <= 0) {
+      throw InvalidCardData("Invalid resistance value, must be a decimal value greater than 0");
+    }
+    cout << endl;
 
-  // create temporary AttackCard object and then set card equal to it
-  MagicCard tmp(element, description, element_boost);
-  card = tmp;
+    // create temporary AttackCard object and then set card equal to it
+    MagicCard tmp(element, description, element_boost);
+    card = tmp;
+  }
+  catch(const InvalidCardData& e) {
+    cerr << "Error: " << e.msg << endl;
+  }
 
   return is;
 }

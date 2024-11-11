@@ -10,6 +10,7 @@
 */
 
 #include "game_components.h"
+#include "card.h"
 #include <cstdlib>
 #include <exception>
 #include <stdexcept>
@@ -121,33 +122,44 @@ const string& Player::getName() const {
 
 Game::Game() 
   : turn_count(0) {
-  string player1_name;
-  string player2_name;
+  try {
+    string player1_name;
+    string player2_name;
 
-  cout << "Enter name for Player 1: ";
-  getline(std::cin, player1_name);
+    cout << "Enter name for Player 1: ";
+    getline(std::cin, player1_name);
 
-  cout << "Enter name for Player 2: ";
-  getline(std::cin, player2_name);
+    cout << "Enter name for Player 2: ";
+    getline(std::cin, player2_name);
 
-  // initiate players via constructor
-  player1 = Player(player1_name, 100, 10.0, 1);  // 1 = Lightning
-  player2 = Player(player2_name, 100, 10.0, 2);  // 2 = Fire
+    // initiate players via constructor
+    player1 = Player(player1_name, 100, 10.0, 1);  // 1 = Lightning
+    player2 = Player(player2_name, 100, 10.0, 2);  // 2 = Fire
 
-  // generate and shuffle the decks
-  attack_deck1.generateDeck(DECK_SIZE);
-  attack_deck2.generateDeck(DECK_SIZE);
-  defense_deck1.generateDeck(DECK_SIZE);
-  defense_deck2.generateDeck(DECK_SIZE);
-  magic_deck1.generateDeck(DECK_SIZE);
-  magic_deck2.generateDeck(DECK_SIZE);
+    // generate and shuffle the decks
+    attack_deck1.generateDeck(DECK_SIZE);
+    attack_deck2.generateDeck(DECK_SIZE);
+    defense_deck1.generateDeck(DECK_SIZE);
+    defense_deck2.generateDeck(DECK_SIZE);
+    magic_deck1.generateDeck(DECK_SIZE);
+    magic_deck2.generateDeck(DECK_SIZE);
 
-  attack_deck1.shuffle();
-  attack_deck2.shuffle();
-  defense_deck1.shuffle();
-  defense_deck2.shuffle();
-  magic_deck1.shuffle();
-  magic_deck2.shuffle();
+    attack_deck1.shuffle();
+    attack_deck2.shuffle();
+    defense_deck1.shuffle();
+    defense_deck2.shuffle();
+    magic_deck1.shuffle();
+    magic_deck2.shuffle();
+  }
+  catch(const InvalidCardData& e) {
+    cerr << "Error: " << e.msg << endl;
+  }
+  catch(const out_of_range& e) {
+    cerr << "Error: " << e.what() << endl;
+  }
+  catch(...) {
+    cerr << "Unknown Error!" << endl;
+  }
 }
 
 void Game::startGame() {
@@ -279,13 +291,14 @@ void Game::playTurn() {
     cout << "Press Enter to move to the next turn...";
     cin.ignore();
   } 
+  catch (const InvalidCardData& e) {
+    cerr << "Error: " << e.msg << endl;
+  }
   catch (const out_of_range& e) {
     cerr << "Deck error: " << e.what() << endl;
-    cerr << "One or both decks must be empty! Game ending early..." << endl;
-    exit(EXIT_FAILURE);
   }
-  catch (const exception& e) {
-    cerr << "Unknown error: " << e.what() << endl;
+  catch (...) {
+    cerr << "Unknown error!" << endl;
   }
 }
 

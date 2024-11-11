@@ -14,6 +14,14 @@
 // forward declaration (used as arg in applyEffect methods)
 class Player;
 
+// class for exceptions related to invalid user input for cards
+class InvalidCardData {
+ public:
+  std::string msg;
+  InvalidCardData(const std::string& a_msg) : msg(a_msg) {}
+
+};
+
 // Base class: Card
 // the card hierarchy will be responsible for three card types, their properties
 // and actions
@@ -66,6 +74,10 @@ public:
   bool operator>(const AttackCard& other) const;
   bool operator<=(const AttackCard& other) const;
   bool operator>=(const AttackCard& other) const;
+
+  // addition operators
+  AttackCard operator+(const AttackCard& other);
+  AttackCard& operator+=(const AttackCard& other);
 
   // assignment operator
   AttackCard& operator=(const AttackCard& to_copy);

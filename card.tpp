@@ -207,8 +207,6 @@ T Deck<T>::drawCard() {
     throw out_of_range("Deck is Empty");
   }
 
-
-
   // move head node to back of deck, then pop front node and return it's data
   push_back(head->data);
   //return pop_front();
